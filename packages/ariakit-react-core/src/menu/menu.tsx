@@ -166,10 +166,20 @@ export const useMenu = createHook<TagName, MenuOptions>(function useMenu({
     };
   }
 
+  // When the menu is directly inside a menubar (not a submenu), we disable
+  // preserveTabOrder. The portal's preserveTabOrder feature renders an
+  // aria-owns element that causes VoiceOver on macOS to lose track of focus
+  // within the menubar when a menu is opened. The menu button already
+  // provides the correct semantic relationship via aria-haspopup and
+  // aria-expanded, so aria-owns is redundant here and actively harmful for
+  // VoiceOver.
+  const preserveTabOrder = parentIsMenubar ? false : undefined;
+
   props = useHovercard({
     store,
     alwaysVisible,
     initialFocus: initialFocusRef,
+    preserveTabOrder,
     autoFocusOnShow: mayAutoFocusOnShow
       ? canAutoFocusOnShow && autoFocusOnShow
       : autoFocusOnShowState || !!modal,
